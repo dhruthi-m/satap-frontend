@@ -6,14 +6,39 @@ function UploadPage() {
   const navigate = useNavigate();
   const [fileName, setFileName] = useState("");
 
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
+  const handleFileChange = async (event) => {
+  const file = event.target.files[0];
 
-    if (file) {
-      setFileName(file.name);
-      navigate("/results");
-    }
-  };
+  if (!file) return;
+
+  setFileName(file.name);
+
+  const formData = new FormData();
+  formData.append("apk", file);
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/analyze", {
+    method: "POST",
+    body: formData,
+    });
+
+    console.log("Status:", response.status);
+
+    const text = await response.text();
+
+    console.log("Response:", text);
+
+    const data = JSON.parse(text);
+
+    navigate("/results", {
+    state: data,
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert("Unable to analyze APK.");
+  }
+};
 
   return (
     <div className="upload-page">
